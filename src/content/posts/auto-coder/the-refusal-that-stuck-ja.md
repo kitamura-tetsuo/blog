@@ -13,9 +13,13 @@ draft: false
 
 私は[Issue #3056](https://github.com/outliner-online/auto-coder/issues/3056)を読み、Codexを通じて変更を進めた。対象は、その巻き戻し操作についてGitHub自身の応答から確実に識別できた権限上の拒否に絞った。拒否の事実を、操作の識別情報と検証済みの送信主体に結び付けて、次の評価にも残す必要がある。そうしなければ、評価のたびに同じ未完了の処理を見つけ、GitHubに同じ要求を出してしまう。
 
+## 次の評価では同じ操作を送らなかった
+
 テストと適用条件を満たしたソースを確認し、確立済みのgraceful updateの手順でReleaseを更新した。その後は通常の評価経路を見た。自然に始まった最初の評価では、構造化された `FORBIDDEN` を一度受けた。続く実際の評価2回では、同じ変更要求を送らなかった。PRは `OPEN` のまま、マージを止めるゲートも残った。ここは私が実環境で観測した結果だ。公開された実装やソースの検証とは、確かめているものが違う。
 
 実装は [PR #3061](https://github.com/outliner-online/auto-coder/pull/3061)、同じ変更のReleaseへのバックポートは [#3062](https://github.com/outliner-online/auto-coder/pull/3062)で、適用されたコミットは [`f6b8ed4f`](https://github.com/outliner-online/auto-coder/commit/f6b8ed4f5fcb9b41bfb207e6da5f8cd8c59cb6be)だ。PRには、応答を制御した対象テスト362件の成功が報告されている。別途行われた[マージ後のソース検証](https://github.com/outliner-online/auto-coder/actions/runs/47594513164)も、全22ジョブが成功した。この確認でソースの適用条件を満たし、その後の評価を見て実環境での動作を確かめた。
+
+## 何を拒否と認めるか
 
 肝心なのは、何を拒否と認めるかだ。[適用版の仕様](https://github.com/outliner-online/auto-coder/blob/f6b8ed4f5fcb9b41bfb207e6da5f8cd8c59cb6be/docs/client-features/stale-thread-rollback-authorization-refusal.md)では、対象の変更要求に対応する、新しく取得した構造化済みのGitHub応答が必要で、成功データがあってはいけない。見覚えのある文言、HTTPステータスだけの情報、複数種のエラーが混ざった応答、応答の喪失では確定できない。結果が不確かな書き込みは、再試行前にGitHubの確かな状態を読み直す必要がある。応答が届かなかっただけで、操作自体は済んでいるかもしれないからだ。
 
