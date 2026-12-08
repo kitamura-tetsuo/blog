@@ -13,9 +13,13 @@ About every five minutes, Release tried to reopen the same review thread and rec
 
 I read [issue #3056](https://github.com/outliner-online/auto-coder/issues/3056) and followed the change through Codex. We narrowed the fix to a positively identified native authorization refusal for that exact rollback. The refusal had to survive the next evaluation together with the identity of the operation and its verified sender. Otherwise, every pass would rediscover the obligation and ask GitHub the same question again.
 
+## What the next evaluations did
+
 I checked the tests and qualified source before using the established graceful Release update. Then I watched the ordinary evaluation path. Its first natural evaluation received one structured `FORBIDDEN`. The next two real evaluations suppressed the same mutation. The PR stayed `OPEN`, and the merge gate stayed in place. Those are my runtime observations; the public implementation and source checks establish different parts of the story.
 
 [PR #3061](https://github.com/outliner-online/auto-coder/pull/3061) contains the implementation; [#3062](https://github.com/outliner-online/auto-coder/pull/3062) backported the same change to Release, landing at [`f6b8ed4f`](https://github.com/outliner-online/auto-coder/commit/f6b8ed4f5fcb9b41bfb207e6da5f8cd8c59cb6be). The PRs report 362 focused tests using controlled responses. The separate [post-merge source qualification](https://github.com/outliner-online/auto-coder/actions/runs/47594513164) succeeded in all 22 jobs. Passing those checks qualified the source; watching the later evaluations was how I checked its live behavior.
+
+## What counts as a refusal
 
 The important boundary is what counts as a refusal. The [landed contract](https://github.com/outliner-online/auto-coder/blob/f6b8ed4f5fcb9b41bfb207e6da5f8cd8c59cb6be/docs/client-features/stale-thread-rollback-authorization-refusal.md) requires fresh, structured GitHub evidence for the exact mutation, with no successful data. A message containing familiar words, an HTTP status alone, mixed errors or a lost response cannot establish that. An uncertain write still needs authoritative readback before another attempt: the operation might have happened even if its response did not arrive.
 
